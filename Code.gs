@@ -145,6 +145,16 @@ function getRoster(){
 
 /* 코드로 추가/수정하는 일정 — index.html CONFIG.extraEvents / overrides 와 동일하게 유지(메일·문자도 이걸 인식) */
 var EXTRA_EVENTS = [
+  /* 겨울 교재·워크북 검수 (12/15 추가) */
+  ["겨울 교재 검수 (문학개념어·독해기초)","2026-12-16","교재","원철T, 은규T, 지연T","todo","없음","!12/20쯤 주문 · 원철 문개 1~73·독기 120~186 / 은규 74~178·1~52 / 지연 179~281·53~119"],
+  ["겨울 워크북 1주차 검수","2026-12-19","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 01단원 1~20쪽 · 문학 01"],
+  ["겨울 워크북 2주차 검수","2026-12-26","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 02단원 1~27쪽 / 독해 03단원 1~14쪽 · 문학 02"],
+  ["겨울 워크북 3주차 검수","2027-01-02","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 03단원 15~25쪽 / 독해 04단원 1~26쪽 · 문학 03"],
+  ["겨울 워크북 4주차 검수","2027-01-09","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 05단원 1~14쪽 / 독해 08단원 1~13쪽 · 문학 04"],
+  ["겨울 워크북 5주차 검수","2027-01-16","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 05단원 15~30쪽 / 독해 06단원 1~28쪽 · 문학 06, 12, 13"],
+  ["겨울 워크북 6주차 검수","2027-01-23","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 07단원 1~26쪽 · 문학 05, 14, 15"],
+  ["겨울 워크북 7주차 검수","2027-01-30","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 없음 · 문학 08, 09, 16, 10"],
+  ["겨울 워크북 8주차 검수","2027-02-06","교재","원철T, 은규T, 지연T, 다미T","todo","없음","!네 분 각자 피드백 1건 · 문제 먼저 풀고 확인 · 독해 09단원 1~29쪽 · 문학 11"],
   ["한티메가 교재 1차 마감","2026-06-15","교재","가경T, 조교전체","done","없음","중요"],
   ["CSM 가천대 시즌1 강의 촬영","2026-06-20","출제","가경T, 다미T, 원철T","done","없음","촬영 6/14~6/20"],
   ["CSM 가천대 시즌2 출제 마감","2026-06-20","출제","다미T, 원철T","done","없음",""],
@@ -655,4 +665,53 @@ function setupMexxTriggers(){
   ScriptApp.newTrigger('sendMexxDistrib').timeBased().onWeekDay(ScriptApp.WeekDay.SATURDAY).atHour(12).nearMinute(0).create();
   ScriptApp.newTrigger('sendMexxHwset').timeBased().onWeekDay(ScriptApp.WeekDay.WEDNESDAY).atHour(23).nearMinute(0).create();
   Logger.log('MEXX 트리거 등록: 금 21시 / 토 12시 / 수 23시');
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   겨울 워크북 검수 — 마감(토) 하루 전 금요일 메일
+   · 받는 사람: 원철T·은규T·지연T·다미T (각자 피드백 1건)
+   · 금 20시에 돌고, 다음 날이 아래 마감일일 때만 보낸다
+   · setupWorkbookTriggers() 1회 실행으로 등록 (2/7 이후엔 할 일 없음)
+   ════════════════════════════════════════════════════════════ */
+var WB_PEOPLE = ['원철T','은규T','지연T','다미T'];
+var WB_WEEKS = [
+  ['2026-12-19', 1, ["독해 01단원 1~20쪽"], ["01 시적 화자와 대상"]],
+  ['2026-12-26', 2, ["독해 02단원 1~27쪽", "독해 03단원 1~14쪽"], ["02 시상 전개 방식"]],
+  ['2027-01-02', 3, ["독해 03단원 15~25쪽", "독해 04단원 1~26쪽"], ["03 시의 표현 기법"]],
+  ['2027-01-09', 4, ["독해 05단원 1~14쪽", "독해 08단원 1~13쪽"], ["04 심상과 이미지"]],
+  ['2027-01-16', 5, ["독해 05단원 15~30쪽", "독해 06단원 1~28쪽"], ["06 갈등", "12 추가 기출 현대소설 고1", "13 추가 기출 현대소설 고2"]],
+  ['2027-01-23', 6, ["독해 07단원 1~26쪽"], ["05 소설의 구성 요소와 서술", "14 추가 기출 고전소설 고1", "15 추가 기출 고전소설 고2"]],
+  ['2027-01-30', 7, [], ["08 교술 갈래", "09 극 갈래", "16 추가 기출 극 갈래", "10 추가 기출 시가 고1"]],
+  ['2027-02-06', 8, ["독해 09단원 1~29쪽"], ["11 추가 기출 시가 고2"]]
+];
+function sendWorkbookEve(){
+  var tmr=new Date(); tmr.setDate(tmr.getDate()+1);
+  var key=Utilities.formatDate(tmr, TZ, 'yyyy-MM-dd');
+  var wk=WB_WEEKS.filter(function(w){return w[0]===key;})[0];
+  if(!wk) return;
+  var roster=getRoster(), sent=0;
+  var title='내일('+Utilities.formatDate(tmr, TZ, 'M/d')+') 마감 · 겨울 워크북 '+wk[1]+'주차 검수';
+  var list='<li><b>독해기초</b> '+(wk[2].length?esc(wk[2].join(', ')):'없음')+'</li><li><b>문학개념어</b> '+esc(wk[3].join(', '))+'</li>';
+  WB_PEOPLE.forEach(function(name){
+    var email=roster.emailOf[name]; if(!email) return;
+    var html='<div style="font-family:\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;color:#222">'
+      +'<div style="background:#1f6f54;color:#fff;padding:15px 18px;border-radius:12px 12px 0 0">'
+        +'<div style="font-size:12px;letter-spacing:2px;opacity:.85">[오름] 국어학원 · 워크북 검수 D-1</div>'
+        +'<div style="font-size:18px;font-weight:700;margin-top:3px">'+esc(title)+'</div></div>'
+      +'<div style="border:1px solid #e6e6e6;border-top:none;border-radius:0 0 12px 12px;padding:16px 18px 20px;font-size:14px;line-height:1.7">'
+      +esc(name)+'님, 내일까지 아래 워크북 검수 피드백을 <b>각자 한 건씩</b> 보내 주세요.<ul style="padding-left:18px">'+list+'</ul>'
+      +'<div style="background:#f6f7f9;border-radius:8px;padding:10px 12px;font-size:13px">① 문제를 먼저 풀고 워크북 확인<br>② 모든 선지의 답안 도출 방식 꼼꼼히 확인<br>③ 빈칸 수준 코멘트(어렵다·쉽다·다른 답 가능·논리 약함)</div>'
+      +'<div style="font-size:12px;color:#777;margin-top:10px">파일: 마이박스 N:\\개인\\[오름]\\겨울방학 워크북\\단원별 워크북</div>'
+      +'<div style="text-align:center;margin-top:16px"><a href="'+CAL_URL+'" style="display:inline-block;background:#1f6f54;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:9px">캘린더에서 완료 체크</a></div>'
+      +'</div></div>';
+    MailApp.sendEmail({to:email, subject:'[오름] '+title, htmlBody:html});
+    sent++;
+  });
+  Logger.log('워크북 D-1 메일 '+wk[1]+'주차 '+sent+'명');
+}
+function setupWorkbookTriggers(){
+  ScriptApp.getProjectTriggers().forEach(function(t){ if(t.getHandlerFunction()==='sendWorkbookEve') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendWorkbookEve').timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(20).nearMinute(0).create();
+  Logger.log('워크북 검수 트리거 등록: 매주 금 20시');
 }
